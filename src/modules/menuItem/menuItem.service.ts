@@ -73,7 +73,7 @@ const deelteMenuItem = async (id: string) => {
   return result;
 };
 
-export const categoryService = {
+export const menuItemService = {
   createMenuItem,
   getAllMenuItem,
   getMenuItemById,

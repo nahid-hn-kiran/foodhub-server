@@ -1,6 +1,7 @@
 import express, { Request, Response, type Application } from "express";
 import cors from "cors";
 import { categoryRouter } from "./modules/category/category.route";
+import { menuItemRouter } from "./modules/menuItem/menuItem.route";
 
 const app: Application = express();
 
@@ -18,5 +19,6 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use("/api/v1/category", categoryRouter);
+app.use("/api/v1/menu-item", menuItemRouter);
 
 export default app;
