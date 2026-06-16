@@ -1,5 +1,6 @@
 import express, { Request, Response, type Application } from "express";
 import cors from "cors";
+import { categoryRouter } from "./modules/category/category.route";
 
 const app: Application = express();
 
@@ -15,5 +16,7 @@ app.use(express.json());
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello World");
 });
+
+app.use("/api/v1/category", categoryRouter);
 
 export default app;

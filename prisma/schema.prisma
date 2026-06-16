@@ -29,16 +29,11 @@ enum OrderStatus {
 
 enum PaymentMethod {
   CASH_ON_DELIVERY
-  BKASH
-  NAGAD
-  CARD
 }
 
 enum PaymentStatus {
   PENDING
   PAID
-  FAILED
-  REFUNDED
 }
 
 model User {
