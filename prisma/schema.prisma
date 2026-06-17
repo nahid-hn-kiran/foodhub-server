@@ -4,191 +4,225 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+    provider = "prisma-client"
+    output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
 }
 
 enum Role {
-  CUSTOMER
-  PROVIDER
-  ADMIN
+    CUSTOMER
+    PROVIDER
+    ADMIN
 }
 
 enum OrderStatus {
-  PENDING
-  CONFIRMED
-  PREPARING
-  OUT_FOR_DELIVERY
-  DELIVERED
-  CANCELLED
+    PENDING
+    CONFIRMED
+    PREPARING
+    OUT_FOR_DELIVERY
+    DELIVERED
+    CANCELLED
 }
 
 enum PaymentMethod {
-  CASH_ON_DELIVERY
+    CASH_ON_DELIVERY
 }
 
 enum PaymentStatus {
-  PENDING
-  PAID
+    PENDING
+    PAID
 }
 
 model User {
-  id       String @id @default(cuid())
-  name     String
-  email    String @unique
-  password String
-  role     Role
+    id            String  @id @default(cuid())
+    name          String
+    email         String  @unique
+    emailVerified Boolean @default(false)
+    password      String?
+    role          Role    @default(CUSTOMER)
+    image         String?
 
-  customer Customer?
-  provider Provider?
+    customer Customer?
+    provider Provider?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    sessions Session[]
+    accounts Account[]
+}
+
+model Session {
+    id        String   @id @default(cuid())
+    userId    String
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    token     String   @unique
+    expiresAt DateTime
+    ipAddress String?
+    userAgent String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Account {
+    id                    String    @id @default(cuid())
+    userId                String
+    user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accountId             String
+    providerId            String
+    accessToken           String?
+    refreshToken          String?
+    accessTokenExpiresAt  DateTime?
+    refreshTokenExpiresAt DateTime?
+    scope                 String?
+    idToken               String?
+    password              String?
+    createdAt             DateTime  @default(now())
+    updatedAt             DateTime  @updatedAt
 }
 
 model Customer {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  phone        String?
-  address      String?
-  profileImage String?
+    phone        String?
+    address      String?
+    profileImage String?
 
-  orders  Order[]
-  reviews Review[]
+    orders  Order[]
+    reviews Review[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Provider {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  businessName String
-  description  String?
-  address      String?
-  phone        String?
-  logo         String?
+    businessName String
+    description  String?
+    address      String?
+    phone        String?
+    logo         String?
 
-  menuItems MenuItem[]
-  orders    Order[]
+    menuItems MenuItem[]
+    orders    Order[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Category {
-  id          String  @id @default(cuid())
-  name        String  @unique
-  description String?
+    id          String  @id @default(cuid())
+    name        String  @unique
+    description String?
 
-  menuItems MenuItem[]
+    menuItems MenuItem[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model MenuItem {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  providerId String
-  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+    providerId String
+    provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
-  categoryId String
-  category   Category @relation(fields: [categoryId], references: [id])
+    categoryId String
+    category   Category @relation(fields: [categoryId], references: [id])
 
-  name        String
-  description String?
-  image       String?
+    name        String
+    description String?
+    image       String?
 
-  price Float
+    price Float
 
-  isAvailable Boolean @default(true)
+    isAvailable Boolean @default(true)
 
-  orderItems OrderItem[]
-  reviews    Review[]
+    orderItems OrderItem[]
+    reviews    Review[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Order {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  customerId String
-  customer   Customer @relation(fields: [customerId], references: [id])
+    customerId String
+    customer   Customer @relation(fields: [customerId], references: [id])
 
-  providerId String
-  provider   Provider @relation(fields: [providerId], references: [id])
+    providerId String
+    provider   Provider @relation(fields: [providerId], references: [id])
 
-  status OrderStatus @default(PENDING)
+    status OrderStatus @default(PENDING)
 
-  totalAmount Float
+    totalAmount Float
 
-  items OrderItem[]
+    items OrderItem[]
 
-  payment Payment?
+    payment Payment?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model OrderItem {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    orderId String
+    order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+    menuItemId String
+    menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
 
-  quantity Int
+    quantity Int
 
-  price Float
+    price Float
 
-  createdAt DateTime @default(now())
+    createdAt DateTime @default(now())
 }
 
 model Review {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  customerId String
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+    customerId String
+    customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+    menuItemId String
+    menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
 
-  rating  Int
-  comment String?
+    rating  Int
+    comment String?
 
-  createdAt DateTime @default(now())
+    createdAt DateTime @default(now())
 
-  @@unique([customerId, menuItemId])
+    @@unique([customerId, menuItemId])
 }
 
 model Payment {
-  id String @id @default(cuid())
+    id String @id @default(cuid())
 
-  orderId String @unique
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    orderId String @unique
+    order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  amount Float
+    amount Float
 
-  method PaymentMethod
+    method PaymentMethod
 
-  status PaymentStatus @default(PENDING)
+    status PaymentStatus @default(PENDING)
 
-  transactionId String?
+    transactionId String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }

@@ -2,8 +2,11 @@ import express, { Request, Response, type Application } from "express";
 import cors from "cors";
 import { categoryRouter } from "./modules/category/category.route";
 import { menuItemRouter } from "./modules/menuItem/menuItem.route";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth/auth";
 
 const app: Application = express();
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(
   cors({
