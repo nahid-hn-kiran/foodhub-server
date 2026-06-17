@@ -1,5 +1,6 @@
-import { auth, Role } from "../lib/auth/auth";
+import { auth } from "../lib/auth/auth";
 import { prisma } from "../lib/prisma";
+import { Role } from "../middlewares/auth";
 
 const seedAdmin = async () => {
   try {
@@ -13,8 +14,6 @@ const seedAdmin = async () => {
       console.log("Admin user already exists. Skipping seed.");
       return;
     }
-
-    console.log("🌱 Creating admin via Better Auth internal API...");
 
     const adminUser = await auth.api.signUpEmail({
       body: {

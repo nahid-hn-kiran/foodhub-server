@@ -1,12 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "../prisma";
-
-export enum Role {
-  CUSTOMER = "CUSTOMER",
-  PROVIDER = "PROVIDER",
-  ADMIN = "ADMIN",
-}
+import { Role } from "../../middlewares/auth";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {

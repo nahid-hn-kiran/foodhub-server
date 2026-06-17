@@ -1,5 +1,5 @@
 import { auth as betterAuth } from "../lib/auth/auth";
-import { type NextFunction, type Response } from "express";
+import { type NextFunction, type Request, type Response } from "express";
 
 export enum Role {
   CUSTOMER = "CUSTOMER",
@@ -22,8 +22,8 @@ declare global {
 }
 
 const auth = (...roles: Role[]) => {
-  try {
-    return async (req: any, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
       const session = await betterAuth.api.getSession({
         headers: req.headers as any,
       });
@@ -31,11 +31,7 @@ const auth = (...roles: Role[]) => {
       if (!session || !session.user) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      //   if (!session.user.emailVerified) {
-      //     return res.status(403).json({
-      //       error: "Email not verified. Please verify your email address.",
-      //     });
-      //   }
+
       req.user = {
         id: session.user.id,
         name: session.user.name,
@@ -44,18 +40,22 @@ const auth = (...roles: Role[]) => {
         emailVerified: session.user.emailVerified,
       };
 
+      console.log("Authenticated User:", req.user);
+      console.log("Allowed Roles for this route:", roles);
+
+      // Verify if the user's role exists within the allowed roles array
       if (roles.length && !roles.includes(req.user.role as Role)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res
+          .status(403)
+          .json({ error: "Forbidden", message: "Unauthorized Access" });
       }
 
       next();
-    };
-  } catch (error) {
-    console.error("Authentication error:", error);
-    return (req: any, res: Response) => {
-      res.status(500).json({ error: "Internal Server Error" });
-    };
-  }
+    } catch (error) {
+      console.error("Authentication execution error:", error);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
+  };
 };
 
 export default auth;

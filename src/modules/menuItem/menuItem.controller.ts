@@ -3,8 +3,19 @@ import { menuItemService } from "./menuItem.service";
 
 const createMenuItem = async (req: Request, res: Response) => {
   try {
-    const result = await menuItemService.createMenuItem(req.body);
-    console.log(result);
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const result = await menuItemService.createMenuItem(
+      userId as string,
+      req.body,
+    );
 
     res.status(201).json({ success: true, data: result });
   } catch (error) {

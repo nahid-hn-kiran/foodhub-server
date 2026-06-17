@@ -2,11 +2,23 @@ import { MenuItem } from "../../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
 
 const createMenuItem = async (
+  userId: string,
   data: Omit<MenuItem, "id" | "createdAt" | "updatedAt">,
 ) => {
+  const providerProfile = await prisma.provider.findUnique({
+    where: { userId },
+  });
+
+  if (!providerProfile) {
+    throw new Error(
+      `No Provider profile found associated with User ID: ${userId}`,
+    );
+  }
+
   const result = await prisma.menuItem.create({
     data: {
       ...data,
+      providerId: providerProfile.id,
     },
   });
   return result;
